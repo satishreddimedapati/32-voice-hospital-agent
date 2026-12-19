@@ -50,6 +50,10 @@ def append_appointment_to_sheet(
     local_path = _save_local_backup(record, base_dir)
 
     sheet_id = os.getenv("GOOGLE_SHEET_ID", "").strip()
+    sa_json = (
+        os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
+        or os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
+    )
     cred_rel = os.getenv(
         "GOOGLE_SERVICE_ACCOUNT_FILE", "credentials/google_service_account.json"
     ).strip()
@@ -57,7 +61,18 @@ def append_appointment_to_sheet(
     if not cred_path.is_absolute():
         cred_path = base_dir / cred_path
 
-    if not sheet_id or not cred_path.exists():
+    if not cred_path.exists():
+        fb_rel = os.getenv(
+            "FIREBASE_SERVICE_ACCOUNT_FILE",
+            "credentials/firebase_service_account.json",
+        ).strip()
+        fb_path = Path(fb_rel)
+        if not fb_path.is_absolute():
+            fb_path = base_dir / fb_path
+        if fb_path.exists():
+            cred_path = fb_path
+
+    if not sheet_id or (not sa_json and not cred_path.exists()):
         return {
             "synced": False,
             "mode": "local_backup",
@@ -66,7 +81,12 @@ def append_appointment_to_sheet(
         }
 
     try:
-        creds = Credentials.from_service_account_file(str(cred_path), scopes=SCOPES)
+        if sa_json:
+            creds = Credentials.from_service_account_info(
+                json.loads(sa_json), scopes=SCOPES
+            )
+        else:
+            creds = Credentials.from_service_account_file(str(cred_path), scopes=SCOPES)
         client = gspread.authorize(creds)
         spreadsheet = client.open_by_key(sheet_id)
 
