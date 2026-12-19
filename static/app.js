@@ -1,3 +1,5 @@
+const DEFAULT_REMOTE_API = "https://three2-voice-hospital-agent.onrender.com";
+
 const API_BASE = (() => {
   const param = new URLSearchParams(window.location.search).get("api");
   if (param) {
@@ -5,7 +7,13 @@ const API_BASE = (() => {
     localStorage.setItem("API_BASE", cleaned);
     return cleaned;
   }
-  return (localStorage.getItem("API_BASE") || window.API_BASE_URL || "").replace(/\/+$/, "");
+  const saved = localStorage.getItem("API_BASE") || window.API_BASE_URL;
+  if (saved) return saved.replace(/\/+$/, "");
+  const host = window.location.hostname;
+  if (host.endsWith("web.app") || host.endsWith("firebaseapp.com")) {
+    return DEFAULT_REMOTE_API;
+  }
+  return "";
 })();
 
 function apiUrl(path) {
