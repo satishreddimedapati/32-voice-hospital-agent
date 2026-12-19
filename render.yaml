@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: citycare-voice-hospital-agent
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: LLM_PROVIDER
+        value: groq
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: FIRESTORE_COLLECTION
+        value: appointments
+      - key: HOSPITAL_NAME
+        value: CityCare Hospital

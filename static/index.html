@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CityCare Hospital — Voice AI Receptionist</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div>
+          <h1 id="hospitalName">CityCare Hospital</h1>
+          <p class="subtitle">24/7 Free Voice AI Appointment Receptionist</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="modeBadge" class="badge badge-neutral">Loading...</span>
+        <button id="callBtn" class="btn btn-call" type="button">
+          Call Hospital Reception
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left: Voice Call & Transcript -->
+      <section class="card chat-card">
+        <div class="status-bar">
+          <div class="status-left">
+            <span id="statusDot" class="status-dot idle"></span>
+            <span id="statusText">Tap "Call Hospital Reception" to start</span>
+          </div>
+          <div class="status-right">
+            <select id="langSelect" class="lang-select" title="Speech recognition accent/language">
+              <option value="en-IN" selected>English (India)</option>
+              <option value="te-IN">Telugu (తెలుగు)</option>
+            </select>
+            <label class="toggle-auto">
+              <input type="checkbox" id="autoListenToggle" checked />
+              <span>Auto-listen</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="transcript" class="transcript" aria-live="polite">
+          <div class="empty-state">
+            <p>Click <strong>Call Hospital Reception</strong> above to begin a voice call, or type a message below.</p>
+          </div>
+        </div>
+
+        <form id="chatForm" class="input-bar">
+          <button id="micBtn" class="btn btn-mic" type="button" title="Speak into microphone">
+            Mic
+          </button>
+          <input
+            id="textInput"
+            type="text"
+            placeholder="Or type your message here (e.g., I need a dentist tomorrow)..."
+            autocomplete="off"
+          />
+          <button id="sendBtn" class="btn btn-primary" type="submit">Send</button>
+        </form>
+      </section>
+
+      <!-- Right: Live Booking Summary & Doctors -->
+      <aside class="side-column">
+        <section class="card booking-card">
+          <div class="card-header">
+            <h2>Live Appointment Summary</h2>
+            <button id="resetBtn" class="btn-link" type="button">Reset</button>
+          </div>
+
+          <div class="booking-fields">
+            <div class="field-row">
+              <label for="f_patient_name">Patient Name</label>
+              <input id="f_patient_name" type="text" placeholder="Waiting..." />
+            </div>
+            <div class="field-row">
+              <label for="f_phone">Phone Number</label>
+              <input id="f_phone" type="text" placeholder="Waiting..." />
+            </div>
+            <div class="field-row">
+              <label for="f_email">Email (for PDF)</label>
+              <input id="f_email" type="email" placeholder="Waiting..." />
+            </div>
+            <div class="field-row">
+              <label for="f_doctor">Doctor &amp; Dept</label>
+              <input id="f_doctor" type="text" placeholder="Waiting..." />
+            </div>
+            <div class="field-row">
+              <label for="f_preferred_datetime">Preferred Date/Time</label>
+              <input id="f_preferred_datetime" type="text" placeholder="Waiting..." />
+            </div>
+            <div class="field-row">
+              <label for="f_reason">Reason / Symptoms</label>
+              <input id="f_reason" type="text" placeholder="Waiting..." />
+            </div>
+          </div>
+
+          <button id="confirmBtn" class="btn btn-confirm" type="button" disabled>
+            Confirm Appointment
+          </button>
+
+          <div id="confirmationBox" class="confirmation-box hidden">
+            <h3>Appointment Confirmed!</h3>
+            <p class="booking-id-line">Booking ID: <strong id="confirmedId"></strong></p>
+            <ul id="confirmStatuses" class="status-list"></ul>
+            <a id="downloadPdfBtn" class="btn btn-download" href="#" download>
+              Download PDF Slip
+            </a>
+          </div>
+        </section>
+
+        <section class="card doctors-card">
+          <h2>Doctors On Duty</h2>
+          <ul id="doctorsList" class="doctors-list"></ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
