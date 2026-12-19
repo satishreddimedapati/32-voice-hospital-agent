@@ -5,12 +5,13 @@ import os
 from pathlib import Path
 import re
 from typing import Dict, List
+from urllib.parse import parse_qs
 import uuid
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -26,6 +27,7 @@ from app.firebase_service import (
 from app.llm_service import BOOKING_FIELDS, generate_receptionist_reply
 from app.pdf_service import generate_appointment_pdf
 from app.sheets_service import append_appointment_to_sheet
+from app.voice_call_service import handle_call_speech, handle_incoming_call
 
 STATIC_DIR = BASE_DIR / "static"
 PDF_DIR = BASE_DIR / "generated_pdfs"
@@ -150,6 +152,33 @@ async def confirm_endpoint(payload: ConfirmRequest) -> Dict[str, object]:
 @app.get("/api/appointments")
 async def list_appointments(limit: int = 50) -> Dict[str, object]:
     return list_appointments_from_firestore(BASE_DIR, limit=limit)
+
+
+@app.post("/api/voice/incoming")
+async def voice_incoming(request: Request) -> Response:
+    raw = (await request.body()).decode("utf-8", errors="ignore")
+    form = parse_qs(raw)
+    call_sid = (form.get("CallSid") or [f"call-{uuid.uuid4().hex[:8]}"])[0]
+    caller_phone = (form.get("From") or [""])[0]
+    twiml = handle_incoming_call(call_sid=call_sid, caller_phone=caller_phone)
+    return Response(content=twiml, media_type="application/xml")
+
+
+@app.post("/api/voice/respond")
+async def voice_respond(request: Request) -> Response:
+    raw = (await request.body()).decode("utf-8", errors="ignore")
+    form = parse_qs(raw)
+    call_sid = (form.get("CallSid") or [f"call-{uuid.uuid4().hex[:8]}"])[0]
+    speech_result = (form.get("SpeechResult") or [""])[0]
+    caller_phone = (form.get("From") or [""])[0]
+    twiml = await handle_call_speech(
+        call_sid=call_sid,
+        speech_result=speech_result,
+        caller_phone=caller_phone,
+        base_dir=BASE_DIR,
+        pdf_dir=PDF_DIR,
+    )
+    return Response(content=twiml, media_type="application/xml")
 
 
 @app.get("/api/pdf/{booking_id}")
